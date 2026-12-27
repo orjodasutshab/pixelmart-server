@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import { getAllowedOriginHosts } from '../config/env.js';
+import { createBetterSession, getSessionEmail } from './betterAuth.js';
 import { db } from '../models/db.js';
 import type { UserDoc, UserRole } from '../models/types.js';
 
@@ -57,27 +57,14 @@ export function timingSafeEqualString(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-export function signSessionToken(user: UserDoc): string {
-  return jwt.sign(
-    { sub: user._id, role: user.role, ver: user.tokenVersion ?? 0 },
-    JWT_SIGNING_KEY,
-    {
-      algorithm: 'HS256',
-      expiresIn: TOKEN_TTL_SECONDS,
-    }
-  );
+export function signSessionToken(user: UserDoc, password?: string): Promise<string> {
+  return createBetterSession(user.email, user.name, password);
 }
 
-export function verifySessionToken(token: string): SessionPayload | null {
-  try {
-    const decoded = jwt.verify(token, JWT_SIGNING_KEY, { algorithms: ['HS256'] });
-    if (typeof decoded === 'object' && decoded && typeof decoded.sub === 'string') {
-      return decoded as SessionPayload;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+  const email = await getSessionEmail(token);
+  const user = email ? await db.findUserByEmail(email) : null;
+  return user ? { sub: user._id, role: user.role, ver: user.tokenVersion ?? 0 } : null;
 }
 
 export function signSandboxToken(orderId: string, buyerId: string, paymentId: string): string {
@@ -191,7 +178,7 @@ export async function optionalAuth(
 ): Promise<void> {
   const { token, viaCookie } = extractToken(req);
   if (!token) return next();
-  const payload = verifySessionToken(token);
+  const payload = await verifySessionToken(token);
   if (!payload) return next();
   const user = await db.findUserById(payload.sub);
   const currentVersion = user?.tokenVersion ?? 0;
@@ -224,7 +211,7 @@ export async function verifyToken(
     return;
   }
 
-  const payload = verifySessionToken(token);
+  const payload = await verifySessionToken(token);
   if (!payload) {
     clearAuthCookie(req, res);
     res.status(401).json({ error: 'Your session is invalid or has expired. Please sign in again.' });

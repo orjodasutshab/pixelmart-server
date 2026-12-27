@@ -151,7 +151,7 @@ export function attachRealtimeServer(server: http.Server): void {
           return;
         }
 
-        const payload = verifySessionToken(token);
+        const payload = await verifySessionToken(token);
         if (!payload) {
           socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
           socket.destroy();
