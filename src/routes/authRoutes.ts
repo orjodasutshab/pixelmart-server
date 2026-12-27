@@ -12,6 +12,7 @@ import {
   verifyToken,
   type AuthenticatedRequest,
 } from '../services/auth.js';
+import { endAllSessions, endSession } from '../services/betterAuth.js';
 import { isAiConfigured } from '../services/ai.js';
 import { handleGoogleAuthUrl, isGoogleAuthConfigured } from '../controllers/oauthController.js';
 import { db } from '../models/db.js';
@@ -112,7 +113,7 @@ authRouter.get('/google/status', (_req, res) => {
 
 authRouter.get('/me', verifyToken, (req: AuthenticatedRequest, res) => {
   const user = req.user!;
-  const token = signSessionToken(user);
+  const token = extractToken(req).token!;
   res.json({ user: sanitizeUser(user), token });
 });
 
@@ -164,7 +165,7 @@ authRouter.post('/bootstrap-admin', authAttemptLimiter, async (req, res, next) =
       updatedAt: now,
     });
 
-    const token = signSessionToken(adminUser);
+    const token = await signSessionToken(adminUser, parsed.data.password);
     setAuthCookie(req, res, token);
     res.status(201).json({ user: sanitizeUser(adminUser), token });
   } catch (err) {
@@ -273,7 +274,7 @@ authRouter.post('/register', registerLimiter, async (req, res, next) => {
       });
     }
 
-    const token = signSessionToken(newUser);
+    const token = await signSessionToken(newUser, parsed.data.password);
     setAuthCookie(req, res, token);
     res.status(201).json({ user: sanitizeUser(newUser), token });
   } catch (err) {
@@ -326,7 +327,7 @@ authRouter.post('/login', authAttemptLimiter, async (req, res, next) => {
           passwordHash: hashPassword(envAdmin.password),
         }))!;
       }
-      const token = signSessionToken(adminUser);
+      const token = await signSessionToken(adminUser, envAdmin.password);
       setAuthCookie(req, res, token);
       res.json({ user: sanitizeUser(adminUser), token });
       return;
@@ -361,7 +362,7 @@ authRouter.post('/login', authAttemptLimiter, async (req, res, next) => {
 
     const updatedUser =
       (await db.updateUser(user._id, { lastLoginAt: new Date().toISOString() })) || user;
-    const token = signSessionToken(updatedUser);
+    const token = await signSessionToken(updatedUser, password);
     setAuthCookie(req, res, token);
     res.json({ user: sanitizeUser(updatedUser), token });
   } catch (err) {
@@ -369,12 +370,13 @@ authRouter.post('/login', authAttemptLimiter, async (req, res, next) => {
   }
 });
 
-authRouter.post('/logout', (req, res) => {
-  const { viaCookie } = extractToken(req);
+authRouter.post('/logout', async (req, res) => {
+  const { token, viaCookie } = extractToken(req);
   if (viaCookie && !isValidSameOriginOrCustomHeader(req)) {
     res.status(403).json({ error: 'Cross-site request blocked.' });
     return;
   }
+  if (token) await endSession(token).catch(() => {});
   clearAuthCookie(req, res);
   res.json({ ok: true });
 });
@@ -384,6 +386,7 @@ authRouter.post('/logout-all', verifyToken, async (req: AuthenticatedRequest, re
     const user = req.user!;
     const nextVersion = (user.tokenVersion ?? 0) + 1;
     await db.updateUser(user._id, { tokenVersion: nextVersion });
+    await endAllSessions(user.email);
     clearAuthCookie(req, res);
     res.json({ ok: true, message: 'Signed out of all active sessions.' });
   } catch (err) {
@@ -423,7 +426,7 @@ authRouter.post('/change-password', authAttemptLimiter, verifyToken, async (req:
       authProvider: nextProvider,
     }))!;
 
-    const freshToken = signSessionToken(updated);
+    const freshToken = await signSessionToken(updated, parsed.data.newPassword);
     setAuthCookie(req, res, freshToken);
     res.json({
       ok: true,

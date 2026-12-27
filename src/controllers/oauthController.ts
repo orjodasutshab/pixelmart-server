@@ -309,7 +309,7 @@ export async function handleGoogleCallback(req: Request, res: Response): Promise
       });
     }
 
-    const token = signSessionToken(user);
+    const token = await signSessionToken(user);
     setAuthCookie(req, res, token);
     res.status(200).type('html').send(renderOAuthCallbackHtml(true));
   } catch (err) {
