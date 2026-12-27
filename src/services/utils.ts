@@ -1,3 +1,4 @@
+import { isCloudStorage, uploadPrivateFile, uploadPublicImage } from './cloudStorage.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,9 +145,10 @@ export function detectImageExtension(buffer: Buffer): '.jpg' | '.png' | '.webp' 
   return null;
 }
 
-export function savePublicImageBuffer(buffer: Buffer): { url: string; fileName: string } | null {
+export async function savePublicImageBuffer(buffer: Buffer): Promise<{ url: string; fileName: string } | null> {
   const ext = detectImageExtension(buffer);
   if (!ext) return null;
+  if (isCloudStorage()) { const url = await uploadPublicImage(buffer); return { url, fileName: url.split('/').pop()! }; }
   ensureStorageDirs();
   const fileName = `img_${crypto.randomBytes(12).toString('hex')}${ext}`;
   const target = resolveConfinedPath(PUBLIC_UPLOAD_DIR, fileName);
@@ -155,18 +157,22 @@ export function savePublicImageBuffer(buffer: Buffer): { url: string; fileName: 
   return { url: `/public-uploads/${fileName}`, fileName };
 }
 
-export function savePrivateProductFile(
+export async function savePrivateProductFile(
   buffer: Buffer,
   originalName: string
-): { storageKey: string; originalFileName: string; fileSizeLabel: string; fileExt: string } | null {
+): Promise<{ storageKey: string; originalFileName: string; fileSizeLabel: string; fileExt: string } | null> {
   const cleanOriginal = path.basename(originalName || 'digital-asset.zip').replace(/[^a-zA-Z0-9._-]/g, '_');
   const ext = path.extname(cleanOriginal).toLowerCase() || '.zip';
   if (!ALLOWED_PRODUCT_EXTENSIONS.has(ext)) return null;
-  ensureStorageDirs();
-  const storageKey = `priv_${crypto.randomBytes(16).toString('hex')}${ext}`;
-  const target = resolveConfinedPath(PRIVATE_UPLOAD_DIR, storageKey);
-  if (!target) return null;
-  fs.writeFileSync(target, buffer);
+  const storageKey = `${isCloudStorage() ? 'cld' : 'priv'}_${crypto.randomBytes(16).toString('hex')}${ext}`;
+  if (isCloudStorage()) {
+    await uploadPrivateFile(buffer, storageKey);
+  } else {
+    ensureStorageDirs();
+    const target = resolveConfinedPath(PRIVATE_UPLOAD_DIR, storageKey);
+    if (!target) return null;
+    fs.writeFileSync(target, buffer);
+  }
   return {
     storageKey,
     originalFileName: cleanOriginal,
