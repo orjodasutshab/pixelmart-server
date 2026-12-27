@@ -18,6 +18,7 @@
   "dependencies": {
     "@google/genai": "^2.4.0",
     "better-auth": "^1.7.31",
+    "cloudinary": "^2.12.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
