@@ -49,44 +49,27 @@ function sha256Hex(value: string): string {
   return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
 }
 
-function createOAuthState(): { state: string; nonce: string; codeVerifier: string } {
-  const now = Date.now();
-  for (const [key, entry] of pendingStates.entries()) {
-    if (entry.expiresAt <= now) pendingStates.delete(key);
-  }
-  while (pendingStates.size >= MAX_PENDING_STATES) {
-    const oldestKey = pendingStates.keys().next().value;
-    if (!oldestKey) break;
-    pendingStates.delete(oldestKey);
-  }
-
-  const state = crypto.randomBytes(32).toString('hex');
-  const nonce = crypto.randomBytes(32).toString('hex');
-  const codeVerifier = crypto.randomBytes(32).toString('base64url');
-  pendingStates.set(state, {
-    nonceHash: sha256Hex(nonce),
-    codeVerifier,
-    expiresAt: now + STATE_TTL_MS,
-  });
-  return { state, nonce, codeVerifier };
+// Vercel instances share no memory, so state and PKCE verifier are derived from the cookie nonce.
+function derive(label: string, nonce: string): string {
+  const secret = process.env['BETTER_AUTH_SECRET'] || process.env['JWT_SECRET'] || '';
+  return crypto.createHmac('sha256', secret).update(`${label}:${nonce}`).digest('base64url');
 }
 
+function createOAuthState(): { state: string; nonce: string; codeVerifier: string } {
+  const nonce = crypto.randomBytes(32).toString('hex');
+  return { state: derive('state', nonce), nonce, codeVerifier: derive('pkce', nonce) };
+}
+
+// The cookie expires after STATE_TTL_MS and is cleared on the first callback.
 function consumeOAuthState(
   incomingState: string | undefined,
   cookieNonce: string | undefined
 ): { codeVerifier: string } | null {
   if (!incomingState || !cookieNonce) return null;
-  const entry = pendingStates.get(incomingState);
-  if (!entry) return null;
-  pendingStates.delete(incomingState); // Single-use
-  if (entry.expiresAt <= Date.now()) return null;
-
-  const expectedBuf = Buffer.from(entry.nonceHash, 'utf8');
-  const actualBuf = Buffer.from(sha256Hex(cookieNonce), 'utf8');
-  if (expectedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(expectedBuf, actualBuf)) {
-    return null;
-  }
-  return { codeVerifier: entry.codeVerifier };
+  const expected = Buffer.from(derive('state', cookieNonce));
+  const actual = Buffer.from(incomingState);
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return null;
+  return { codeVerifier: derive('pkce', cookieNonce) };
 }
 
 function createGoogleProvider() {
