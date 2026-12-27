@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../models/db.ts';
+import { db } from '../models/db.js';
 
 export function getHealth(_req: Request, res: Response): void {
   res.setHeader('Cache-Control', 'no-store');

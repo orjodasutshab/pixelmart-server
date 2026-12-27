@@ -1,7 +1,7 @@
-import { db } from '../models/db.ts';
-import { createAndPushNotification } from './notifications.ts';
-import type { OrderDoc, ProductDoc } from '../models/types.ts';
-import { generateId, normalizeEmailForAbuseCheck, roundMoney } from './utils.ts';
+import { db } from '../models/db.js';
+import { createAndPushNotification } from './notifications.js';
+import type { OrderDoc, ProductDoc } from '../models/types.js';
+import { generateId, normalizeEmailForAbuseCheck, roundMoney } from './utils.js';
 
 export const POINTS_PER_DOLLAR = 100; // 100 points = $1.00 discount
 export const EARN_POINTS_PER_DOLLAR = 10; // 10 points earned per $1 spent

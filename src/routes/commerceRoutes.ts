@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import express from 'express';
 import Stripe from 'stripe';
 import { z } from 'zod';
-import { getFrontendUrl } from '../config/env.ts';
+import { getFrontendUrl } from '../config/env.js';
 import {
   signSandboxToken,
   verifyBuyer,
@@ -11,10 +11,10 @@ import {
   verifySandboxToken,
   verifyToken,
   type AuthenticatedRequest,
-} from '../services/auth.ts';
-import { db } from '../models/db.ts';
-import { createRateLimiter } from '../middleware/rateLimit.ts';
-import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.ts';
+} from '../services/auth.js';
+import { db } from '../models/db.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
+import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.js';
 import {
   calculatePointsRedemption,
   EARN_POINTS_PER_DOLLAR,
@@ -24,8 +24,8 @@ import {
   REFERRER_BONUS_POINTS,
   reverseOrderRewards,
   settleOrderRewards,
-} from '../services/rewards.ts';
-import type { CouponDoc, OrderDoc, OrderItemDoc } from '../models/types.ts';
+} from '../services/rewards.js';
+import type { CouponDoc, OrderDoc, OrderItemDoc } from '../models/types.js';
 import {
   generateId,
   normalizeEmailForAbuseCheck,
@@ -36,9 +36,9 @@ import {
   sanitizePayment,
   sanitizeReview,
   sanitizeUrl,
-} from '../services/utils.ts';
-import { isStripeConfigured } from './authRoutes.ts';
-import { invalidateHomeCache } from './marketplaceRoutes.ts';
+} from '../services/utils.js';
+import { isStripeConfigured } from './authRoutes.js';
+import { invalidateHomeCache } from './marketplaceRoutes.js';
 
 export const commerceRouter = express.Router();
 

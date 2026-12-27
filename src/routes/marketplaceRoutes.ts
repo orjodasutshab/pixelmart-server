@@ -8,19 +8,19 @@ import {
   type AiPreferencesInput,
   type AiViewerContext,
   type RawAiRecommendationResponse,
-} from '../services/ai.ts';
-import type { ProductDoc, UserDoc } from '../models/types.ts';
-import { optionalAuth, verifyToken, type AuthenticatedRequest } from '../services/auth.ts';
-import { db } from '../models/db.ts';
-import { notifyAllAdmins } from '../services/notifications.ts';
-import { createRateLimiter } from '../middleware/rateLimit.ts';
+} from '../services/ai.js';
+import type { ProductDoc, UserDoc } from '../models/types.js';
+import { optionalAuth, verifyToken, type AuthenticatedRequest } from '../services/auth.js';
+import { db } from '../models/db.js';
+import { notifyAllAdmins } from '../services/notifications.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import {
   isProductFeaturedActive,
   MAX_IMAGE_FILE_BYTES,
   sanitizeProduct,
   sanitizeReview,
   savePublicImageBuffer,
-} from '../services/utils.ts';
+} from '../services/utils.js';
 
 export const marketplaceRouter = express.Router();
 

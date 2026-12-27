@@ -3,11 +3,11 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import cookieParser from 'cookie-parser';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { getPort, isProduction, validateProductionEnv } from './config/env.ts';
-import { getHealth, getServiceRoot } from './controllers/healthController.ts';
-import { handleGoogleCallback } from './controllers/oauthController.ts';
-import { handleStripeWebhook } from './controllers/webhookController.ts';
-import { createRateLimiter } from './middleware/rateLimit.ts';
+import { getPort, isProduction, validateProductionEnv } from './config/env.js';
+import { getHealth, getServiceRoot } from './controllers/healthController.js';
+import { handleGoogleCallback } from './controllers/oauthController.js';
+import { handleStripeWebhook } from './controllers/webhookController.js';
+import { createRateLimiter } from './middleware/rateLimit.js';
 import {
   apiCachePolicyMiddleware,
   corsMiddleware,
@@ -15,16 +15,16 @@ import {
   requestIdMiddleware,
   sanitizeRequestInput,
   securityHeadersMiddleware,
-} from './middleware/security.ts';
-import { db } from './models/db.ts';
-import { authRouter } from './routes/authRoutes.ts';
-import { commerceRouter } from './routes/commerceRoutes.ts';
-import { communicationRouter } from './routes/communicationRoutes.ts';
-import { dashboardRouter } from './routes/dashboardRoutes.ts';
-import { getHomePayload, marketplaceRouter } from './routes/marketplaceRoutes.ts';
-import { recordRequestMetrics } from './services/monitoring.ts';
-import { attachRealtimeServer, closeRealtimeServer } from './services/realtime.ts';
-import { ensureStorageDirs, PUBLIC_UPLOAD_DIR } from './services/utils.ts';
+} from './middleware/security.js';
+import { db } from './models/db.js';
+import { authRouter } from './routes/authRoutes.js';
+import { commerceRouter } from './routes/commerceRoutes.js';
+import { communicationRouter } from './routes/communicationRoutes.js';
+import { dashboardRouter } from './routes/dashboardRoutes.js';
+import { getHomePayload, marketplaceRouter } from './routes/marketplaceRoutes.js';
+import { recordRequestMetrics } from './services/monitoring.js';
+import { attachRealtimeServer, closeRealtimeServer } from './services/realtime.js';
+import { ensureStorageDirs, PUBLIC_UPLOAD_DIR } from './services/utils.js';
 
 function compressPayload(req: Request, res: Response, payload: Buffer, contentType: string): void {
   const accept = String(req.headers['accept-encoding'] || '');

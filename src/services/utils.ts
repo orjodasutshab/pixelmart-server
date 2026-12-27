@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { CouponDoc, OrderDoc, PaymentDoc, ProductDoc, ReviewDoc, UserDoc } from '../models/types.ts';
+import type { CouponDoc, OrderDoc, PaymentDoc, ProductDoc, ReviewDoc, UserDoc } from '../models/types.js';
 
 const ROOT_DIR = process.cwd();
 export const DATA_DIR = path.resolve(process.env.VERCEL?'/tmp':ROOT_DIR, '.data');

@@ -9,13 +9,13 @@ import {
   verifySeller,
   verifyToken,
   type AuthenticatedRequest,
-} from '../services/auth.ts';
-import { db } from '../models/db.ts';
-import { createRateLimiter } from '../middleware/rateLimit.ts';
-import { getServerMetricsSnapshot } from '../services/monitoring.ts';
-import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.ts';
-import { notifyEligiblePurchasersOfProductUpdate, reverseOrderRewards } from '../services/rewards.ts';
-import type { AdminActivityLogDoc, CouponDoc, UserDoc } from '../models/types.ts';
+} from '../services/auth.js';
+import { db } from '../models/db.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
+import { getServerMetricsSnapshot } from '../services/monitoring.js';
+import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.js';
+import { notifyEligiblePurchasersOfProductUpdate, reverseOrderRewards } from '../services/rewards.js';
+import type { AdminActivityLogDoc, CouponDoc, UserDoc } from '../models/types.js';
 import {
   generateId,
   MAX_PRODUCT_FILE_BYTES,
@@ -32,9 +32,9 @@ import {
   savePrivateProductFile,
   savePublicImageBuffer,
   slugify,
-} from '../services/utils.ts';
-import { invalidateHomeCache } from './marketplaceRoutes.ts';
-import { getStripeClient } from './commerceRoutes.ts';
+} from '../services/utils.js';
+import { invalidateHomeCache } from './marketplaceRoutes.js';
+import { getStripeClient } from './commerceRoutes.js';
 
 export const dashboardRouter = express.Router();
 

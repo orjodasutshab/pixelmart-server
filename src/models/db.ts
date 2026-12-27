@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MongoClient, type Collection, type Db } from 'mongodb';
-import { buildSeedStore, ensureSeedPrivateFiles, PLATFORM_CONFIG_ID } from '../services/seed.ts';
+import { buildSeedStore, ensureSeedPrivateFiles, PLATFORM_CONFIG_ID } from '../services/seed.js';
 import type {
   AdminActivityLogDoc,
   CategoryDoc,
@@ -23,7 +23,7 @@ import type {
   SupportTicketDoc,
   SupportTicketStatus,
   UserDoc,
-} from './types.ts';
+} from './types.js';
 import {
   DATA_DIR,
   ensureStorageDirs,
@@ -37,7 +37,7 @@ import {
   roundMoney,
   sanitizeOrder,
   sanitizeProduct,
-} from '../services/utils.ts';
+} from '../services/utils.js';
 
 const STORE_FILE = path.resolve(DATA_DIR, 'pixelmart.json');
 const BACKUP_DIR = path.resolve(DATA_DIR, 'backups');

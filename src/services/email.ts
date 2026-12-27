@@ -1,7 +1,7 @@
-import { getFrontendUrl } from '../config/env.ts';
-import { db } from '../models/db.ts';
-import type { EmailNotificationDoc, NotificationType } from '../models/types.ts';
-import { generateId } from './utils.ts';
+import { getFrontendUrl } from '../config/env.js';
+import { db } from '../models/db.js';
+import type { EmailNotificationDoc, NotificationType } from '../models/types.js';
+import { generateId } from './utils.js';
 
 function escapeHtml(text: string): string {
   return text

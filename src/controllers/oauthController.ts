@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
 import type { Request, Response } from 'express';
 import { google } from 'better-auth/social-providers';
-import { getBackendUrl, getFrontendOrigin, getFrontendUrl } from '../config/env.ts';
-import { setAuthCookie, signSessionToken } from '../services/auth.ts';
-import { db } from '../models/db.ts';
-import { generateId, sanitizeUrl } from '../services/utils.ts';
+import { getBackendUrl, getFrontendOrigin, getFrontendUrl } from '../config/env.js';
+import { setAuthCookie, signSessionToken } from '../services/auth.js';
+import { db } from '../models/db.js';
+import { generateId, sanitizeUrl } from '../services/utils.js';
 
 const STATE_COOKIE_NAME = 'oauth_state_nonce';
 const STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes

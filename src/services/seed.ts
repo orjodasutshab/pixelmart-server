@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { SixCollectionStore } from '../models/types.ts';
-import { ensureStorageDirs, PRIVATE_UPLOAD_DIR, roundMoney } from './utils.ts';
+import type { SixCollectionStore } from '../models/types.js';
+import { ensureStorageDirs, PRIVATE_UPLOAD_DIR, roundMoney } from './utils.js';
 
 export const PLATFORM_CONFIG_ID = 'platform_config';
 

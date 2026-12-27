@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { NextFunction, Request, Response } from 'express';
-import { isAiConfigured } from './ai.ts';
-import { isGoogleAuthConfigured } from '../controllers/oauthController.ts';
-import { isEmailConfigured } from './email.ts';
-import { getOnlineUserIds } from './realtime.ts';
-import { DATA_DIR, formatByteSize, PRIVATE_UPLOAD_DIR, PUBLIC_UPLOAD_DIR } from './utils.ts';
+import { isAiConfigured } from './ai.js';
+import { isGoogleAuthConfigured } from '../controllers/oauthController.js';
+import { isEmailConfigured } from './email.js';
+import { getOnlineUserIds } from './realtime.js';
+import { DATA_DIR, formatByteSize, PRIVATE_UPLOAD_DIR, PUBLIC_UPLOAD_DIR } from './utils.js';
 
 const MAX_LATENCY_SAMPLES = 500;
 const startedAtMs = Date.now();

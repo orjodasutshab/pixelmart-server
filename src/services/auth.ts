@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { getAllowedOriginHosts } from '../config/env.ts';
-import { db } from '../models/db.ts';
-import type { UserDoc, UserRole } from '../models/types.ts';
+import { getAllowedOriginHosts } from '../config/env.js';
+import { db } from '../models/db.js';
+import type { UserDoc, UserRole } from '../models/types.js';
 
 export const AUTH_COOKIE_NAME = 'pixelmart_session';
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days

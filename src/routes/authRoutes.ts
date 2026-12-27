@@ -11,19 +11,19 @@ import {
   verifyPassword,
   verifyToken,
   type AuthenticatedRequest,
-} from '../services/auth.ts';
-import { isAiConfigured } from '../services/ai.ts';
-import { handleGoogleAuthUrl, isGoogleAuthConfigured } from '../controllers/oauthController.ts';
-import { db } from '../models/db.ts';
-import { createRateLimiter } from '../middleware/rateLimit.ts';
+} from '../services/auth.js';
+import { isAiConfigured } from '../services/ai.js';
+import { handleGoogleAuthUrl, isGoogleAuthConfigured } from '../controllers/oauthController.js';
+import { db } from '../models/db.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import {
   generateId,
   generateReferralCode,
   normalizeEmailForAbuseCheck,
   sanitizeUser,
   sanitizeUrl,
-} from '../services/utils.ts';
-import { invalidateHomeCache } from './marketplaceRoutes.ts';
+} from '../services/utils.js';
+import { invalidateHomeCache } from './marketplaceRoutes.js';
 
 export const authRouter = express.Router();
 

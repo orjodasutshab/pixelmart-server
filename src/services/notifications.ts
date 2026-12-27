@@ -1,8 +1,8 @@
-import { db } from '../models/db.ts';
-import { sendEmailNotification } from './email.ts';
-import { emitToUser } from './realtime.ts';
-import type { NotificationDoc, NotificationType } from '../models/types.ts';
-import { generateId } from './utils.ts';
+import { db } from '../models/db.js';
+import { sendEmailNotification } from './email.js';
+import { emitToUser } from './realtime.js';
+import type { NotificationDoc, NotificationType } from '../models/types.js';
+import { generateId } from './utils.js';
 
 export async function createAndPushNotification(options: {
   userId: string;

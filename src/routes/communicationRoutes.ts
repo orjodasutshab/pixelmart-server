@@ -4,12 +4,12 @@ import path from 'node:path';
 import express from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { verifyAdmin, verifyToken, type AuthenticatedRequest } from '../services/auth.ts';
-import { db } from '../models/db.ts';
-import { isEmailConfigured } from '../services/email.ts';
-import { createRateLimiter } from '../middleware/rateLimit.ts';
-import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.ts';
-import { emitToAdmins, emitToUser, emitToUsers, isUserOnline } from '../services/realtime.ts';
+import { verifyAdmin, verifyToken, type AuthenticatedRequest } from '../services/auth.js';
+import { db } from '../models/db.js';
+import { isEmailConfigured } from '../services/email.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
+import { createAndPushNotification, notifyAllAdmins } from '../services/notifications.js';
+import { emitToAdmins, emitToUser, emitToUsers, isUserOnline } from '../services/realtime.js';
 import type {
   AttachmentDoc,
   ConversationDoc,
@@ -20,7 +20,7 @@ import type {
   SupportTicketPriority,
   SupportTicketStatus,
   UserDoc,
-} from '../models/types.ts';
+} from '../models/types.js';
 import {
   detectImageExtension,
   ensureStorageDirs,
@@ -28,7 +28,7 @@ import {
   generateId,
   PRIVATE_UPLOAD_DIR,
   resolveConfinedPath,
-} from '../services/utils.ts';
+} from '../services/utils.js';
 
 export const communicationRouter = express.Router();
 

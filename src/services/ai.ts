@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import type { ProductDoc } from '../models/types.ts';
+import type { ProductDoc } from '../models/types.js';
 
 const GEMINI_MODEL = 'gemini-helium';
 

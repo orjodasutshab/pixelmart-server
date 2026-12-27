@@ -1,10 +1,10 @@
 import type http from 'node:http';
 import { URL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { getAllowedOriginHosts } from '../config/env.ts';
-import { AUTH_COOKIE_NAME, verifySessionToken } from './auth.ts';
-import { db } from '../models/db.ts';
-import type { UserRole } from '../models/types.ts';
+import { getAllowedOriginHosts } from '../config/env.js';
+import { AUTH_COOKIE_NAME, verifySessionToken } from './auth.js';
+import { db } from '../models/db.js';
+import type { UserRole } from '../models/types.js';
 
 interface AuthenticatedSocket extends WebSocket {
   userId: string;
