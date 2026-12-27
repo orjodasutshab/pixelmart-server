@@ -1,3 +1,4 @@
+import { fetchPrivateFile } from '../services/cloudStorage.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import express from 'express';
@@ -1100,8 +1101,10 @@ commerceRouter.get(
         res.status(404).json({ error: 'Digital asset file is no longer available.' });
         return;
       }
-      const filePath = resolveConfinedPath(PRIVATE_UPLOAD_DIR, product.storageKey);
-      if (!filePath || !fs.existsSync(filePath)) {
+      const isCloud = product.storageKey.startsWith('cld_');
+      const cloudFile = isCloud ? await fetchPrivateFile(product.storageKey) : null;
+      const filePath = isCloud ? null : resolveConfinedPath(PRIVATE_UPLOAD_DIR, product.storageKey);
+      if (isCloud ? !cloudFile : !filePath || !fs.existsSync(filePath)) {
         res.status(404).json({ error: 'Stored asset file could not be located on the server.' });
         return;
       }
@@ -1128,7 +1131,8 @@ commerceRouter.get(
       res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, no-store');
-      res.sendFile(filePath);
+      if (cloudFile) res.type('application/octet-stream').send(cloudFile);
+      else res.sendFile(filePath!);
     } catch (err) {
       next(err);
     }

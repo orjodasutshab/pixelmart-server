@@ -188,7 +188,7 @@ dashboardRouter.post(
         res.status(400).json({ error: 'Please upload the digital product file (ZIP, PDF, FIG, SVG, PPTX, etc., max 25 MB).' });
         return;
       }
-      const savedAsset = savePrivateProductFile(digitalFile.buffer, digitalFile.originalname);
+      const savedAsset = await savePrivateProductFile(digitalFile.buffer, digitalFile.originalname);
       if (!savedAsset) {
         res.status(400).json({ error: 'Unsupported digital file type. Upload ZIP, PDF, FIG, SKETCH, PSD, AI, SVG, PPTX, KEY, EPUB, JSON, or image assets.' });
         return;
@@ -196,7 +196,7 @@ dashboardRouter.post(
 
       let thumbnailUrl = sanitizeUrl(body.thumbnailUrl || '', true);
       if (thumbnailFile?.buffer) {
-        const savedThumb = savePublicImageBuffer(thumbnailFile.buffer);
+        const savedThumb = await savePublicImageBuffer(thumbnailFile.buffer);
         if (!savedThumb) {
           res.status(400).json({ error: 'Thumbnail must be a valid PNG, JPG, or WebP image.' });
           return;
@@ -369,7 +369,7 @@ dashboardRouter.patch(
         if (clean) patch.thumbnail = clean;
       }
       if (thumbnailFile?.buffer) {
-        const savedThumb = savePublicImageBuffer(thumbnailFile.buffer);
+        const savedThumb = await savePublicImageBuffer(thumbnailFile.buffer);
         if (!savedThumb) {
           res.status(400).json({ error: 'Thumbnail must be a valid PNG, JPG, or WebP image.' });
           return;
@@ -385,7 +385,7 @@ dashboardRouter.patch(
         if (previews.length > 0) patch.previewImages = previews;
       }
       if (digitalFile?.buffer) {
-        const savedAsset = savePrivateProductFile(digitalFile.buffer, digitalFile.originalname);
+        const savedAsset = await savePrivateProductFile(digitalFile.buffer, digitalFile.originalname);
         if (!savedAsset) {
           res.status(400).json({ error: 'Unsupported digital file type.' });
           return;
@@ -517,7 +517,7 @@ dashboardRouter.post(
 
       let sentForReview = false;
       if (req.file?.buffer) {
-        const savedAsset = savePrivateProductFile(req.file.buffer, req.file.originalname);
+        const savedAsset = await savePrivateProductFile(req.file.buffer, req.file.originalname);
         if (!savedAsset) {
           res.status(400).json({ error: 'Unsupported digital file type.' });
           return;

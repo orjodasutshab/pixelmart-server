@@ -1316,12 +1316,12 @@ marketplaceRouter.post('/contact', contactLimiter, async (req, res, next) => {
   }
 });
 
-marketplaceRouter.post('/uploads/image', verifyToken, imageUpload.single('file'), (req, res) => {
+marketplaceRouter.post('/uploads/image', verifyToken, imageUpload.single('file'), async (req, res) => {
   if (!req.file?.buffer) {
     res.status(400).json({ error: 'Please select a PNG, JPG, or WebP image (max 4 MB).' });
     return;
   }
-  const saved = savePublicImageBuffer(req.file.buffer);
+  const saved = await savePublicImageBuffer(req.file.buffer);
   if (!saved) {
     res.status(400).json({ error: 'Unsupported image format. Upload a valid PNG, JPG, or WebP file.' });
     return;
@@ -1329,7 +1329,7 @@ marketplaceRouter.post('/uploads/image', verifyToken, imageUpload.single('file')
   res.status(201).json({ url: saved.url });
 });
 
-marketplaceRouter.post('/uploads/avatar-public', publicUploadLimiter, imageUpload.single('file'), (req, res) => {
+marketplaceRouter.post('/uploads/avatar-public', publicUploadLimiter, imageUpload.single('file'), async (req, res) => {
   if (!req.file?.buffer) {
     res.status(400).json({ error: 'Please select a PNG, JPG, or WebP avatar image (max 4 MB).' });
     return;
@@ -1338,7 +1338,7 @@ marketplaceRouter.post('/uploads/avatar-public', publicUploadLimiter, imageUploa
     res.status(400).json({ error: 'Avatar image must be 2 MB or smaller.' });
     return;
   }
-  const saved = savePublicImageBuffer(req.file.buffer);
+  const saved = await savePublicImageBuffer(req.file.buffer);
   if (!saved) {
     res.status(400).json({ error: 'Unsupported image format. Upload a valid PNG, JPG, or WebP file.' });
     return;
