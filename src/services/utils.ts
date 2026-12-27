@@ -4,9 +4,9 @@ import path from 'node:path';
 import type { CouponDoc, OrderDoc, PaymentDoc, ProductDoc, ReviewDoc, UserDoc } from '../models/types.ts';
 
 const ROOT_DIR = process.cwd();
-export const DATA_DIR = path.resolve(ROOT_DIR, '.data');
-export const PRIVATE_UPLOAD_DIR = path.resolve(ROOT_DIR, 'private_uploads');
-export const PUBLIC_UPLOAD_DIR = path.resolve(ROOT_DIR, 'public_uploads');
+export const DATA_DIR = path.resolve(process.env.VERCEL?'/tmp':ROOT_DIR, '.data');
+export const PRIVATE_UPLOAD_DIR = path.resolve(process.env.VERCEL?'/tmp':ROOT_DIR, 'private_uploads');
+export const PUBLIC_UPLOAD_DIR = path.resolve(process.env.VERCEL?'/tmp':ROOT_DIR, 'public_uploads');
 
 const ALLOWED_PRODUCT_EXTENSIONS = new Set([
   '.zip',
