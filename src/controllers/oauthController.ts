@@ -125,7 +125,7 @@ function renderOAuthCallbackHtml(success: boolean, errorMessage?: string): strin
   const fallbackSuccessJson = JSON.stringify(`${getFrontendUrl()}/`);
   const fallbackLoginJson = JSON.stringify(`${getFrontendUrl()}/login`);
   const statusText = success
-    ? 'Google sign-in successful. This window should close automatically.'
+    ? 'Google sign-in successful. You can now close this window.'
     : 'Google sign-in could not be completed. You can close this window and try again.';
 
   return `<!doctype html>
@@ -140,7 +140,7 @@ function renderOAuthCallbackHtml(success: boolean, errorMessage?: string): strin
           window.opener.postMessage(msg, targetOrigin);
           window.close();
         } else {
-          window.location.href = msg.type === 'OAUTH_AUTH_SUCCESS' ? ${fallbackSuccessJson} : ${fallbackLoginJson};
+          window.close();
         }
       })();
     </script>
